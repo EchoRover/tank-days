@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Estimate how long your household’s tank water and bottled emergency supply would last during a water outage.">
+  <meta name="theme-color" content="#f2f3eb">
+  <title>Tank Days | Household water planner</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="model.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#planner">Skip to water planner</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="wordmark" href="#top">Tank Days</a>
+      <nav aria-label="Page links">
+        <a href="#safe-water">Water safety</a>
+        <a href="#sources">Sources</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <div class="page-intro">
+      <h1>How long would your water last?</h1>
+      <p>The reserve northwest of Liwa is designed to supply Abu Dhabi city for <strong>up to 90 days</strong> in an emergency. It doesn’t guarantee water at a particular home. Find out what your own tank could cover. <a href="https://www.mediaoffice.abudhabi/en/environment/environment-agency-abu-dhabi-announces-2021-achievements-for-the-protection-of-groundwater/">EAD</a></p>
+    </div>
+
+    <div class="planner" id="planner">
+      <div class="controls">
+        <form id="household-form" novalidate>
+          <section class="control-section" aria-labelledby="household-heading">
+            <div class="section-heading">
+              <h2 id="household-heading">Your household</h2>
+              <button type="reset" class="text-button">Reset example</button>
+            </div>
+            <p class="helper">Starts with an example. Replace the figures with yours.</p>
+            <div class="input-grid">
+              <label class="number-field" for="people">
+                <span>People</span>
+                <span class="number-input"><input id="people" type="number" inputmode="numeric" min="1" max="50" step="1" value="4" required></span>
+              </label>
+              <label class="number-field" for="capacity">
+                <span>Tank capacity</span>
+                <span class="number-input"><input id="capacity" aria-describedby="tank-note" type="number" inputmode="numeric" min="0" max="50000" step="1" value="1500" required><span aria-hidden="true">L</span></span>
+              </label>
+            </div>
+            <div class="quick-answer">
+              <span>Your tank at usual use</span>
+              <strong id="quick-duration" aria-live="polite">1 day 1 h</strong>
+              <p id="quick-assumption" class="helper">Full tank · villa design estimate of 350 L per person per day.</p>
+            </div>
+          </section>
+
+          <section class="control-section" aria-labelledby="adjust-heading">
+            <h2 id="adjust-heading">Make it last longer</h2>
+            <p class="helper">Refine the estimate, then compare what happens if optional uses wait.</p>
+            <div class="slider-field">
+              <div class="slider-heading"><label for="fill">Tank fill now</label><span id="fill-value">100%</span></div>
+              <input id="fill" type="range" min="0" max="100" step="1" value="100">
+              <p id="tank-note" class="helper">Count only the tank water you can access during an outage.</p>
+            </div>
+            <label class="number-field" for="profile">
+              <span>Starting point for usual use</span>
+              <select id="profile" class="profile-select" aria-describedby="usage-note">
+                <option value="villa" selected>Villa design estimate · 350 L/person/day</option>
+                <option value="flat">Flat design estimate · 225 L/person/day</option>
+                <option value="custom">My own estimate</option>
+              </select>
+            </label>
+            <label class="number-field" for="daily-use">
+              <span>Usual tank use per person, per day</span>
+              <span class="number-input"><input id="daily-use" aria-describedby="usage-note" type="number" inputmode="numeric" min="1" max="5000" step="1" value="350" required><span aria-hidden="true">L</span></span>
+            </label>
+            <p id="usage-note" class="helper">The Abu Dhabi design estimates are starting points. Replace them with your own reading when available.</p>
+          </section>
+
+          <fieldset class="control-section savings">
+            <legend>What could wait?</legend>
+            <p class="helper" id="savings-note">Edit these sample amounts. Select only activities included in your usual tank use.</p>
+            <div class="savings-row">
+              <label class="choice" for="garden"><input id="garden" type="checkbox" checked><span>Watering the garden</span></label>
+              <label class="number-input compact" for="garden-litres"><span class="sr-only">Garden water saved per household per day, litres</span><input id="garden-litres" aria-describedby="savings-note" type="number" inputmode="numeric" min="0" max="50000" step="1" value="120" required><span aria-hidden="true">L/day</span></label>
+            </div>
+            <div class="savings-row">
+              <label class="choice" for="laundry"><input id="laundry" type="checkbox" checked><span>Doing laundry</span></label>
+              <label class="number-input compact" for="laundry-litres"><span class="sr-only">Laundry water saved per household per day, litres</span><input id="laundry-litres" aria-describedby="savings-note" type="number" inputmode="numeric" min="0" max="50000" step="1" value="60" required><span aria-hidden="true">L/day</span></label>
+            </div>
+            <div class="savings-row">
+              <label class="choice" for="car"><input id="car" type="checkbox"><span>Washing the car</span></label>
+              <label class="number-input compact" for="car-litres"><span class="sr-only">Car wash water saved per household per day, litres</span><input id="car-litres" aria-describedby="savings-note" type="number" inputmode="numeric" min="0" max="50000" step="1" value="40" required><span aria-hidden="true">L/day</span></label>
+            </div>
+            <p class="field-error" id="savings-error" hidden>Selected savings must be less than your usual daily tank use. Check the amounts or deselect an activity.</p>
+          </fieldset>
+
+          <section class="control-section" aria-labelledby="reserve-heading">
+            <h2 id="reserve-heading">Sealed drinking water</h2>
+            <p class="helper" id="reserve-note">Keep this count separate from the tank. The planning rate is editable above a 4 L starting point.</p>
+            <div class="input-grid">
+              <label class="number-field" for="bottled-litres">
+                <span>Water set aside</span>
+                <span class="number-input"><input id="bottled-litres" aria-describedby="reserve-note" type="number" inputmode="numeric" min="0" max="50000" step="1" value="24" required><span aria-hidden="true">L</span></span>
+              </label>
+              <label class="number-field" for="reserve-rate">
+                <span>Per person, per day</span>
+                <span class="number-input"><input id="reserve-rate" aria-describedby="reserve-note" type="number" inputmode="decimal" min="4" max="100" step="0.1" value="4" required><span aria-hidden="true">L</span></span>
+              </label>
+            </div>
+            <label class="number-field goal" for="days">
+              <span>Outage to plan for</span>
+              <span class="number-input"><input id="days" type="number" inputmode="numeric" min="1" max="14" step="1" value="3" required><span aria-hidden="true">days</span></span>
+            </label>
+          </section>
+        </form>
+      </div>
+
+      <section class="results" aria-labelledby="results-heading">
+        <div class="tank-panel">
+          <div class="tank-heading">
+            <h2 id="results-heading">Tank water</h2>
+            <span class="stock" id="tank-stock">1,500 L usable now</span>
+          </div>
+          <p class="panel-error" id="result-error" role="status" hidden></p>
+          <div id="tank-results">
+            <div class="comparison">
+              <div class="comparison-column">
+                <span class="scenario">Usual use</span>
+                <strong id="usual-duration">1 day 1 h</strong>
+                <span class="use-rate" id="usual-rate">1,400 L/day</span>
+                <div class="tank" aria-hidden="true"><div class="water usual-water" id="usual-water"></div><div class="tank-scale"></div></div>
+                <span class="remaining" id="usual-remaining">100 L left</span>
+              </div>
+              <div class="comparison-column">
+                <span class="scenario">With chosen changes</span>
+                <strong id="plan-duration">1 day 5 h</strong>
+                <span class="use-rate" id="plan-rate">1,220 L/day</span>
+                <div class="tank" aria-hidden="true"><div class="water plan-water" id="plan-water"></div><div class="tank-scale"></div></div>
+                <span class="remaining" id="plan-remaining">280 L left</span>
+              </div>
+            </div>
+            <p id="tank-outcome" class="tank-outcome">The changes give you about 4 h more tank water.</p>
+            <div class="timeline">
+              <div class="slider-heading"><label for="elapsed">See water left after</label><span id="elapsed-value">1 day</span></div>
+              <input id="elapsed" type="range" min="0" max="72" step="1" value="24">
+              <div class="timeline-endpoints"><span>Outage starts</span><span id="timeline-end">3 days</span></div>
+            </div>
+          </div>
+        </div>
+
+        <section class="bottle-panel" aria-labelledby="bottle-heading">
+          <div class="bottle-heading">
+            <h2 id="bottle-heading">Drinking water</h2>
+            <span id="bottle-duration">1 day 12 h</span>
+          </div>
+          <div id="bottle-progress" class="bottle-progress" role="meter" aria-label="Drinking-water target covered" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div id="bottle-fill"></div></div>
+          <p id="bottle-outcome">Add <strong>24 L</strong> to reach your 3-day target.</p>
+          <p id="bottle-detail" class="helper">24 L set aside · 48 L target</p>
+          <div class="copy-row">
+            <button id="copy-plan" type="button">Copy plan</button>
+            <span id="copy-status" role="status"></span>
+          </div>
+          <textarea id="plan-text" aria-label="Your water plan" rows="5" readonly hidden></textarea>
+        </section>
+      </section>
+    </div>
+
+    <section id="safe-water" class="guidance" aria-labelledby="safety-heading">
+      <div>
+        <h2 id="safety-heading">Keep drinking water safe</h2>
+        <p>Use unopened bottled water if you’re unsure about tap or tank quality. Store it in a cool place away from direct sunlight and check the dates. Plan for extra in hot weather or when someone needs it. Follow local water advisories.</p>
+      </div>
+      <div>
+        <h2>Water already off?</h2>
+        <p>For an Abu Dhabi water emergency, call <a href="tel:992">992</a>. Ask your building manager how much water is accessible if pumps are off.</p>
+      </div>
+    </section>
+
+    <section id="sources" class="sources" aria-labelledby="source-heading">
+      <h2 id="source-heading">How the estimates work</h2>
+      <p>Tank duration divides usable litres by projected daily tank use. Drinking-water coverage uses your sealed stock and the daily planning rate you set. Both assume steady use and zero refills. They estimate quantity only.</p>
+      <dl>
+        <div><dt>Daily tank use</dt><dd>The Abu Dhabi design estimates are 225 L per person per day for a flat and 350 L for a villa or shabiat. Use your own figures when available. <a href="https://www.doe.gov.ae/-/media/Project/DOE/Department-Of-Energy/Media-Center-Publications/2024_1_4_Water-Supply-Guide_Final.pdf#page=28">Abu Dhabi Department of Energy</a></dd></div>
+        <div><dt>Emergency water</dt><dd>The example rounds the CDC’s one US gallon per person per day up to 4 L and starts with a three-day target. Plan for extra in hot weather. <a href="https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html">CDC emergency supply guidance</a> · <a href="https://www.addc.ae/en-US/home/Pages/ContactUs.aspx">TAQA Distribution emergency contacts</a></dd></div>
+        <div><dt>Why Liwa?</dt><dd>The aquifer northwest of Liwa holds a strategic reserve designed to supply Abu Dhabi city for up to 90 days at its emergency delivery rate. Household storage and access depend on the property and the outage. <a href="https://www.mediaoffice.abudhabi/en/environment/environment-agency-abu-dhabi-announces-2021-achievements-for-the-protection-of-groundwater/">Environment Agency – Abu Dhabi</a></dd></div>
+      </dl>
+    </section>
+    <noscript><p class="noscript">Turn on JavaScript for the calculator. The water safety guidance and sources are available above.</p></noscript>
+  </main>
+</body>
+</html>
